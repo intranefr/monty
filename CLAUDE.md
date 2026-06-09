@@ -20,7 +20,7 @@ It's ABSOLUTELY CRITICAL that there's no way for code run in a Monty sandbox to 
 
 **Monty will be used to run untrusted, potentially malicious code.**
 
-Make sure there's no risk of this, either in the implementation, or in the public API that makes it more like that a developer using the pydantic_monty package might make such a mistake.
+Make sure there's no risk of this, either in the implementation, or in the public API that makes it more likely that a developer using the pydantic_monty package might make such a mistake.
 
 Possible security risks to consider:
 * filesystem access
