@@ -294,7 +294,7 @@ pub(super) fn call(
         MathFunctions::Isinf => math_isinf(vm.heap, args),
         MathFunctions::Isfinite => math_isfinite(vm.heap, args),
         MathFunctions::Copysign => math_copysign(vm.heap, args),
-        MathFunctions::Isclose => math_isclose(vm.heap, args, vm.interns),
+        MathFunctions::Isclose => math_isclose(vm, args),
         MathFunctions::Nextafter => math_nextafter(vm.heap, args),
         MathFunctions::Ulp => math_ulp(vm.heap, args),
         // Trigonometric
@@ -673,28 +673,28 @@ fn math_copysign(heap: &mut Heap<impl ResourceTracker>, args: ArgValues) -> RunR
 ///
 /// Supports keyword-only `rel_tol` and `abs_tol` parameters matching CPython.
 /// Raises `ValueError` if either tolerance is negative.
-fn math_isclose(heap: &mut Heap<impl ResourceTracker>, args: ArgValues, interns: &Interns) -> RunResult<Value> {
+fn math_isclose(vm: &mut VM<'_, '_, impl ResourceTracker>, args: ArgValues) -> RunResult<Value> {
     let (positional, kwargs) = args.into_parts();
-    defer_drop_mut!(positional, heap);
+    defer_drop_mut!(positional, vm);
 
     // Extract exactly two positional args
     let Some(a_val) = positional.next() else {
         return Err(ExcType::type_error_at_least("math.isclose", 2, 0));
     };
-    defer_drop!(a_val, heap);
+    defer_drop!(a_val, vm);
     let Some(b_val) = positional.next() else {
         return Err(ExcType::type_error_at_least("math.isclose", 2, 1));
     };
-    defer_drop!(b_val, heap);
+    defer_drop!(b_val, vm);
     if positional.len() > 0 {
         return Err(ExcType::type_error_at_most("math.isclose", 2, 2 + positional.len()));
     }
 
-    let a = value_to_float(a_val, heap)?;
-    let b = value_to_float(b_val, heap)?;
+    let a = value_to_float(a_val, vm.heap)?;
+    let b = value_to_float(b_val, vm.heap)?;
 
     // Parse optional keyword arguments rel_tol and abs_tol
-    let (rel_tol, abs_tol) = extract_isclose_kwargs(kwargs, heap, interns)?;
+    let (rel_tol, abs_tol) = extract_isclose_kwargs(kwargs, vm)?;
 
     if rel_tol < 0.0 {
         return Err(SimpleException::new_msg(ExcType::ValueError, "tolerances must be non-negative").into());
@@ -729,8 +729,7 @@ fn math_isclose(heap: &mut Heap<impl ResourceTracker>, args: ArgValues, interns:
 /// Returns `(rel_tol, abs_tol)` with defaults of `(1e-9, 0.0)`.
 fn extract_isclose_kwargs(
     kwargs: crate::args::KwargsValues,
-    heap: &mut Heap<impl ResourceTracker>,
-    interns: &Interns,
+    vm: &mut VM<'_, '_, impl ResourceTracker>,
 ) -> RunResult<(f64, f64)> {
     let mut rel_tol: f64 = 1e-9;
     let mut abs_tol: f64 = 0.0;
@@ -740,20 +739,20 @@ fn extract_isclose_kwargs(
     }
 
     for (key, value) in kwargs {
-        defer_drop!(key, heap);
-        defer_drop!(value, heap);
+        defer_drop!(key, vm);
+        defer_drop!(value, vm);
 
-        let Some(keyword_name) = key.as_either_str(heap) else {
+        let Some(keyword_name) = key.as_either_str(vm.heap) else {
             return Err(ExcType::type_error("keywords must be strings"));
         };
 
-        let key_str = keyword_name.as_str(interns);
+        let key_str = keyword_name.as_str(vm.interns);
         match key_str {
             "rel_tol" => {
-                rel_tol = value_to_float(value, heap)?;
+                rel_tol = value_to_float(value, vm.heap)?;
             }
             "abs_tol" => {
-                abs_tol = value_to_float(value, heap)?;
+                abs_tol = value_to_float(value, vm.heap)?;
             }
             other => {
                 return Err(ExcType::type_error(format!(
