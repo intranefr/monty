@@ -340,8 +340,6 @@ Never mark tests as:
 - `# xfail=cpython` - Test is required to fail on CPython
 - `# xfail=monty` - Test is required to fail on Monty
 
-NEVER MARK TESTS AS XFAIL UNDER ANY CIRCUMSTANCES!!! INSTEAD FIX THE BEHAVIOR SO THAT THE TEST PASSES.
-
 All these markers must be at the start of comment lines to be recognized.
 
 ### Other Notes
