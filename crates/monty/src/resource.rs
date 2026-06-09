@@ -306,7 +306,7 @@ impl ResourceTracker for NoLimitTracker {
 
     /// Set the recursion limit to 1000.
     ///
-    /// The high limit here may cause stack overflow errors in debug mode, but do not those errors should
+    /// The high limit here may cause stack overflow errors in debug mode, but these errors should
     /// not occur with release builds.
     #[inline]
     fn check_recursion_depth(&self, current_depth: usize) -> Result<(), ResourceError> {
