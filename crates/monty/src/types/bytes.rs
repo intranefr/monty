@@ -566,6 +566,12 @@ fn bytes_count(
 ) -> RunResult<Value> {
     let (sub, start, end) = parse_bytes_sub_args("bytes.count", bytes.len(), args, heap, interns)?;
 
+    // When start >= len, the slice is empty due to bounds, not regular operation
+    // Python returns 0 for count in this case
+    if start >= bytes.len() {
+        return Ok(Value::Int(0));
+    }
+
     let slice = &bytes[start..end];
     let count = if sub.is_empty() {
         // Empty subsequence: count positions between each byte plus 1
@@ -603,6 +609,12 @@ fn bytes_find(
     interns: &Interns,
 ) -> RunResult<Value> {
     let (sub, start, end) = parse_bytes_sub_args("bytes.find", bytes.len(), args, heap, interns)?;
+
+    // When start >= len, the slice is empty due to bounds, not regular operation
+    // Python returns -1 for find in this case, even for empty substring
+    if start >= bytes.len() {
+        return Ok(Value::Int(-1));
+    }
 
     let slice = &bytes[start..end];
     let result = if sub.is_empty() {
@@ -666,6 +678,12 @@ fn bytes_startswith(
     let (prefix_arg, start, end) =
         parse_bytes_prefix_suffix_args("bytes.startswith", bytes.len(), args, heap, interns)?;
 
+    // When start >= len, the slice is empty due to bounds, not regular operation
+    // Python returns False for startswith in this case, even for empty prefix
+    if start >= bytes.len() {
+        return Ok(Value::Bool(false));
+    }
+
     let slice = &bytes[start..end];
     let result = match prefix_arg {
         PrefixSuffixArg::Single(prefix_bytes) => slice.starts_with(&prefix_bytes),
@@ -686,6 +704,12 @@ fn bytes_endswith(
     interns: &Interns,
 ) -> RunResult<Value> {
     let (suffix_arg, start, end) = parse_bytes_prefix_suffix_args("bytes.endswith", bytes.len(), args, heap, interns)?;
+
+    // When start >= len, the slice is empty due to bounds, not regular operation
+    // Python returns False for endswith in this case, even for empty suffix
+    if start >= bytes.len() {
+        return Ok(Value::Bool(false));
+    }
 
     let slice = &bytes[start..end];
     let result = match suffix_arg {
@@ -1069,6 +1093,12 @@ fn bytes_rfind(
     interns: &Interns,
 ) -> RunResult<Value> {
     let (sub, start, end) = parse_bytes_sub_args("bytes.rfind", bytes.len(), args, heap, interns)?;
+
+    // When start >= len, the slice is empty due to bounds, not regular operation
+    // Python returns -1 for rfind in this case, even for empty substring
+    if start >= bytes.len() {
+        return Ok(Value::Int(-1));
+    }
 
     let slice = &bytes[start..end];
     let result = if sub.is_empty() {

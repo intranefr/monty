@@ -352,13 +352,12 @@ assert b'hello'.count(b'', 5) == 1, 'count empty at len returns 1'
 assert b'hello'.startswith(b'', 5), 'startswith empty at len is true'
 assert b'hello'.endswith(b'', 5), 'endswith empty at len is true'
 
-# TODO: These edge cases when start > len need to be fixed
-# CPython returns -1/0/False for these, currently Monty doesn't handle this correctly
-# assert b'hello'.find(b'', 10) == -1, 'find empty when start > len returns -1'
-# assert b'hello'.count(b'', 10) == 0, 'count empty when start > len returns 0'
-# assert not b'hello'.startswith(b'', 10), 'startswith empty when start > len is false'
-# assert not b'hello'.endswith(b'', 10), 'endswith empty when start > len is false'
-# assert b'hello'.rfind(b'', 10) == -1, 'rfind empty when start > len returns -1'
+# === Edge cases when start > len ===
+assert b'hello'.find(b'', 10) == -1, 'find empty when start > len returns -1'
+assert b'hello'.count(b'', 10) == 0, 'count empty when start > len returns 0'
+assert not b'hello'.startswith(b'', 10), 'startswith empty when start > len is false'
+assert not b'hello'.endswith(b'', 10), 'endswith empty when start > len is false'
+assert b'hello'.rfind(b'', 10) == -1, 'rfind empty when start > len returns -1'
 
 # === bytes.hex() non-ASCII separator errors ===
 try:
