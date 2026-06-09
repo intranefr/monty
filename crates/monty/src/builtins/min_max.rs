@@ -37,12 +37,27 @@ pub fn builtin_max(vm: &mut VM<'_, '_, impl ResourceTracker>, args: ArgValues) -
 ///
 /// When `is_min` is true, returns the minimum; otherwise returns the maximum.
 /// Handles `key` and `default` keyword arguments.
+///
+/// # Behavior
+/// - With single iterable: finds min/max element in the iterable
+/// - With multiple args: finds min/max among the arguments
+/// - Empty iterable without default: raises ValueError
+/// - Empty iterable with default: returns default value
+/// - Key function None: ignored (treated as no key function)
+///
+/// # Reference counting
+/// Both `key_fn` and `default_val` are properly cleaned up on all code paths:
+/// - Normal completion: dropped after main comparison loop
+/// - Early return on empty iterable: dropped before returning
+/// - Error path: dropped before returning error to maintain heap consistency
 fn builtin_min_max(vm: &mut VM<'_, '_, impl ResourceTracker>, args: ArgValues, is_min: bool) -> RunResult<Value> {
     let func_name = if is_min { "min" } else { "max" };
     let (positional, kwargs_iter) = args.into_parts();
     defer_drop_mut!(positional, vm);
 
     // Parse keyword arguments
+    // Validates keyword names and tracks `key` and `default` separately.
+    // Duplicate keywords are allowed in Python (last one wins).
     let kwargs_iter = kwargs_iter.into_iter();
     defer_drop_mut!(kwargs_iter, vm);
 
