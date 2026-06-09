@@ -15,6 +15,23 @@ assert min('b', 'a', 'c') == 'a', 'min of string args'
 assert min([1.5, 0.5, 2.5]) == 0.5, 'min of floats'
 assert min(1.5, 0.5) == 0.5, 'min float args'
 
+# min with key function
+assert min([3, -1, 2, -4], key=abs) == -1, 'min key=abs'
+assert min(['banana', 'apple', 'cherry'], key=len) == 'apple', 'min key=len'
+
+def negate(x):
+    return -x
+
+assert min([1, -2, 3], key=negate) == 3, 'min key=user-defined function'
+
+# min with default
+assert min([], default=42) == 42, 'min empty iterable with default'
+assert min([], default='fallback') == 'fallback', 'min empty iterable with default string'
+
+# min with key and default
+assert min([], key=abs, default=-100) == -100, 'min empty iterable with key and default'
+assert min([3, -1, 2, -4], key=abs, default=None) == -1, 'min with key and unused default'
+
 # === max() ===
 # Basic max operations
 assert max([1, 2, 3]) == 3, 'max of list'
@@ -31,6 +48,19 @@ assert max('b', 'a', 'c') == 'c', 'max of string args'
 # max with floats
 assert max([1.5, 0.5, 2.5]) == 2.5, 'max of floats'
 assert max(1.5, 2.5) == 2.5, 'max float args'
+
+# max with key function
+assert max([3, -1, 2, -4], key=abs) == -4, 'max key=abs'
+assert max(['banana', 'apple', 'cherry'], key=len) == 'banana', 'max key=len'
+assert max([1, -2, 3], key=negate) == -2, 'max key=user-defined function'
+
+# max with default
+assert max([], default=99) == 99, 'max empty iterable with default'
+assert max([], default='fallback') == 'fallback', 'max empty iterable with default string'
+
+# max with key and default
+assert max([], key=abs, default=-200) == -200, 'max empty iterable with key and default'
+assert max([3, -1, 2, -4], key=abs, default=None) == -4, 'max with key and unused default'
 
 # === sorted() ===
 # Basic sorted operations
