@@ -314,6 +314,10 @@ impl MontyObject {
         }
     }
 
+    /// Converts a `Value` to a `MontyObject` with cycle detection.
+    ///
+    /// Uses an internal `visited` set to track HeapIds and detect cycles
+    /// in recursive data structures (lists, dicts, etc.).
     fn from_value(object: &Value, vm: &VM<'_, '_, impl ResourceTracker>) -> Self {
         let mut visited = AHashSet::new();
         Self::from_value_inner(object, vm, &mut visited)
