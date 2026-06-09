@@ -546,12 +546,15 @@ fn get_encoding_str<'a>(
         Value::InternString(id) => Ok(interns.get_str(*id)),
         Value::Ref(id) => match heap.get(*id) {
             HeapData::Str(s) => Ok(s.as_str()),
-            _ => Err(ExcType::type_error(
-                "decode() argument 'encoding' must be str, not bytes",
-            )),
+            _ => Err(ExcType::type_error(format!(
+                "decode() argument 'encoding' must be str, not {}",
+                heap.get(*id).py_type()
+            ))),
         },
-        // FIXME: should use proper encoding.py_type() here
-        _ => Err(ExcType::type_error("decode() argument 'encoding' must be str, not int")),
+        _ => Err(ExcType::type_error(format!(
+            "decode() argument 'encoding' must be str, not {}",
+            encoding.py_type()
+        ))),
     }
 }
 
