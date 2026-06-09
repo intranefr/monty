@@ -7,6 +7,11 @@
 pub(crate) struct NamespaceId(u32);
 
 impl NamespaceId {
+    /// Creates a new namespace identifier from an index.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the index exceeds u32::MAX.
     pub fn new(index: usize) -> Self {
         Self(index.try_into().expect("Invalid namespace id"))
     }
